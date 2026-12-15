@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens: change the look of the whole app here. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #eceef4;
+  --line: #e1e4ec;
+  --fg: #181d2b;
+  --muted: #656e82;
+  --accent: #4a52d6;
+  --accent-fg: #ffffff;
+  --ok: #1d9a68;
+  --danger: #c2413b;
+  --warn: #a8650f;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #12151d;
+  --surface: #1a202c;
+  --surface-2: #242b3a;
+  --line: #2a3243;
+  --fg: #e9ecf3;
+  --muted: #96a0b5;
+  --accent: #8c93f9;
+  --accent-fg: #12151d;
+  --ok: #4fbf8f;
+  --danger: #f2837c;
+  --warn: #e3b04b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
