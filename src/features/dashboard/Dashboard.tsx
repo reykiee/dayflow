@@ -3,38 +3,19 @@ import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card } from "@/components/ui";
 import { QuickAdd } from "@/components/QuickAdd";
-import { useData, type Task } from "@/stores/data";
+import { useData } from "@/stores/data";
 import { Remaining } from "@/components/Remaining";
-import { dueKey } from "@/lib/remaining";
+import { todayTasks } from "@/lib/todayTasks";
 import { useNow } from "@/lib/useNow";
 import { dayKey, greeting, motto } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-
-function Stat({ label, value, progress }: { label: string; value: number | string; progress?: number }) {
-  return (
-    <Card className="p-4">
-      <p className="text-3xl font-extrabold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-1 text-sm text-muted">{label}</p>
-      {progress !== undefined && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-ok transition-[width]" style={{ width: `${progress}%` }} />
-        </div>
-      )}
-    </Card>
-  );
-}
 
 export default function Dashboard() {
   const { tasks, habits, checkins, addTask, completeTask, undoTask, addHabit, toggleCheckin } = useData();
   const now = useNow();
   const today = dayKey(now);
 
-  // Today = due today or overdue. Finished tasks only count on the day they were completed.
-  const isToday = (t: Task) => !!t.dueDate && t.dueDate <= today && (!t.completedAt || dayKey(new Date(t.completedAt)) === today);
-  const todays = tasks.filter(isToday);
-  const active = todays.filter((t) => !t.completedAt).sort((a, b) => dueKey(a).localeCompare(dueKey(b)));
-  const done = todays.length - active.length;
-  const pct = todays.length ? Math.round((done / todays.length) * 100) : 0;
+  const { list: todays, active } = todayTasks(tasks, now);
 
   const dueHabits = habits.filter((h) => h.targetDays.includes(getISODay(now)) && h.startDate <= today);
   const habitsDone = dueHabits.filter((h) => checkins[h.id]?.includes(today)).length;
@@ -63,13 +44,6 @@ export default function Dashboard() {
         <h1 className="text-3xl font-extrabold tracking-tight">{greeting(now)}</h1>
         <p className="text-muted">{motto(now)}</p>
       </header>
-
-      <section aria-label="Daily overview" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Tasks today" value={todays.length} />
-        <Stat label="Completed" value={done} />
-        <Stat label="Remaining" value={active.length} />
-        <Stat label="Completion" value={`${pct}%`} progress={pct} />
-      </section>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="space-y-4">

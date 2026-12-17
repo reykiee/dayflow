@@ -120,3 +120,23 @@ describe("database mapping", () => {
     expect(habitToRow({ ...h, targetDays: [1, 3] }).frequency).toBe("custom");
   });
 });
+
+describe("daily overview", () => {
+  const openAt = async (path: string) => {
+    vi.resetModules();
+    localStorage.clear();
+    localStorage.setItem("dayflow-data", JSON.stringify({ state: base, version: 0 }));
+    window.history.pushState({}, "", path);
+    const { default: App } = await import("./App");
+    return render(<StrictMode><App /></StrictMode>);
+  };
+  it("is shown on the Tasks page", async () => {
+    const { findByText } = await openAt("/tasks");
+    await findByText("Tasks today");
+  });
+  it("is not shown on Home any more", async () => {
+    const { findByRole, queryByText } = await openAt("/");
+    await findByRole("heading", { level: 1 });
+    expect(queryByText("Tasks today")).toBeNull();
+  });
+});

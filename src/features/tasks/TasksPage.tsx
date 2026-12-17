@@ -4,7 +4,9 @@ import { Bell, Check, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, IconButton, field } from "@/components/ui";
 import { Remaining } from "@/components/Remaining";
+import { Stat } from "@/components/Stat";
 import { dueKey } from "@/lib/remaining";
+import { todayTasks } from "@/lib/todayTasks";
 import { useData, type Priority, type Task } from "@/stores/data";
 import { useNow } from "@/lib/useNow";
 import { dayKey } from "@/lib/dates";
@@ -61,6 +63,7 @@ export default function TasksPage() {
   const [sort, setSort] = useState<"due" | "priority">("due");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const overview = todayTasks(tasks, now);
 
   const open = tasks.filter((t) => !t.completedAt);
   const groups = {
@@ -94,6 +97,13 @@ export default function TasksPage() {
         </div>
         <Button onClick={() => setAdding(!adding)} variant={adding ? "outline" : "primary"}><Plus className="size-4" />{adding ? "Close" : "New task"}</Button>
       </header>
+
+      <section aria-label="Today's overview" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Tasks today" value={overview.list.length} />
+        <Stat label="Completed" value={overview.done} />
+        <Stat label="Remaining" value={overview.active.length} />
+        <Stat label="Completion" value={`${overview.pct}%`} progress={overview.pct} />
+      </section>
 
       {adding && (
         <Card>
